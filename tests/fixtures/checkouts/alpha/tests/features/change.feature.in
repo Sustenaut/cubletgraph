@@ -13,6 +13,18 @@ Feature: Changes
         | what    |
         | nothing |
 
+    Scenario: A feature in a doc string
+      Given the feature:
+        """
+        @rule:change.fake
+        Rule: Only text
+          Scenario: Not a scenario
+        """
+      When nothing happens
+
+    Scenario: After the doc string
+      When nothing happens
+
   Rule: An untagged rule
     Scenario: Not counted
       When nothing happens

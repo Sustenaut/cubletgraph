@@ -10,11 +10,11 @@ format 1:
   links into the code on GitHub.
 
 ```sh
-cubletgraph ROOT pubbase pubdep pubrules [--owner Sustenaut] [--out code.graph.json] [--kinds code.kinds.json]
+cubletgraph ROOT pubbase pubdep pubrules [--owner Sustenaut] [--own NAME]... [--out code.graph.json] [--kinds code.kinds.json]
 ```
 
 ROOT holds one git checkout per package (`ROOT/pubdep`, …). The files go to
-the private `cubletgraph-data` repository, never to a public place.
+the private `cubletgraph-data` repository, never to a public place. Name each package of ours with `--own` (pubint, say): one without a record is then shown as having none, not as outside our control.
 
 ## What it reads
 
@@ -23,7 +23,7 @@ the private `cubletgraph-data` repository, never to a public place.
 | `src/<name>/cublets.json`, format 3 | a `package` node, a `cublet` node for each cublet, and a `uses` link for each of its `uses` |
 | the module of each cublet | its summary (the docstring's first paragraph) and a `function` node for each function, with its line |
 | `@rule:<id>` tags in `tests/**/*.feature` | a `rule` node in the cublet that names the rule, with its text, file, line and scenarios |
-| pubtest's `coverage/links.json` (`make links`), when the suite kept it | the scenarios that ran each function, a `test` link from a rule to each function its scenarios ran, and `uncovered` on a function no test ran |
+| pubtest's `coverage/links.json` (`make links`), when the suite kept it | the scenarios that ran each function, a `test` link from a rule to each function in its own cublet that its scenarios ran, and `uncovered` on a function no test ran |
 | `pyproject.toml`, `git rev-parse HEAD` | the package's version on main and the commit every link into GitHub names |
 
 A package a record names that has no record of its own is an `outside`

@@ -14,7 +14,7 @@ Feature: The cublet layer's graph file
     Scenario: Two checkouts become a graph file and a kinds file
       When I run "cubletgraph repos alpha beta"
       Then it succeeds
-      And it prints "11 nodes, 4 links from 2 packages"
+      And it prints "12 nodes, 6 links from 2 packages"
       And the file "code.graph.json" passes pgraph's graph schema
       And the file "code.kinds.json" passes pgraph's kinds schema
 
@@ -66,6 +66,13 @@ Feature: The cublet layer's graph file
       And the result's "fields.scenarios.1.line" is "9"
       And the result's "fields.tests" is "2"
 
+    Scenario: A rule or scenario inside a doc string is text, not one of the feature's
+      When I run "cubletgraph repos alpha beta"
+      And I read the node "code:rule/alpha/change.base" of "code.graph.json"
+      Then the result's "fields.scenarios.2.name" is "A feature in a doc string"
+      And the result's "fields.scenarios.3.name" is "After the doc string"
+      And the result does not include "fields.scenarios.4"
+
     Scenario: A function in a checkout without test links is not called uncovered
       When I run "cubletgraph repos alpha beta"
       And I read the node "code:function/beta/ids#make" of "code.graph.json"
@@ -83,6 +90,8 @@ Feature: The cublet layer's graph file
           "code:cublet/alpha/change uses code:cublet/beta/ids",
           "code:cublet/alpha/change uses code:package/PyYAML",
           "code:cublet/alpha/change uses code:package/gamma",
+          "code:cublet/beta/ids uses code:package/gamma",
+          "code:cublet/beta/ids uses code:package/pubint",
           "code:rule/alpha/change.base test code:function/alpha/change#Change.kind ×2"
         ]
         """
@@ -93,6 +102,18 @@ Feature: The cublet layer's graph file
       Then the result's "kind" is "outside"
       And the result's "tags.0" is "third-party"
       And the result's "fields.ecosystem" is "pypi"
+
+    Scenario: A package of ours that has no record is not outside our control
+      When I run "cubletgraph repos alpha beta --own pubint"
+      And I read the node "code:package/pubint" of "code.graph.json"
+      Then the result's "summary" is "Has no cublet record."
+      And the result's "tags" is "[]"
+
+    Scenario: A package one record uses and another lists as third-party is ours, whichever comes first
+      When I run "cubletgraph repos beta alpha"
+      And I read the node "code:package/gamma" of "code.graph.json"
+      Then the result's "summary" is "Has no cublet record."
+      And the result's "tags" is "[]"
 
   Rule: The same checkouts give the same bytes, and a record it can't read is refused
 

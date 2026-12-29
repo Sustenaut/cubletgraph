@@ -137,8 +137,17 @@ def rules(root: Path) -> dict[str, dict]:
     for feature in sorted(root.glob("tests/**/*.feature")):
         pending: list[str] = []
         current: list[dict] = []
+        fence: str | None = None
         for number, line in enumerate(feature.read_text(encoding="utf-8").splitlines(), 1):
             text = line.strip()
+            # A doc string (between """ or ``` lines) is text, never a rule or scenario.
+            if fence is not None:
+                if text.startswith(fence):
+                    fence = None
+                continue
+            if text.startswith(('"""', "```")):
+                fence = text[:3]
+                continue
             if text.startswith("@"):
                 pending += RULE_TAG.findall(text)
                 continue

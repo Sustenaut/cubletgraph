@@ -3,7 +3,8 @@
 Nodes, each id starting with ``code:``:
 
 - ``code:package/<name>``: a package with a record; one that a record names
-  but which has none is ``outside`` (third-party ones are tagged so);
+  but which has none is ``outside``: one of ours says it has no record,
+  any other is tagged ``third-party``;
 - ``code:cublet/<package>/<cublet>``, inside its package;
 - ``code:function/<package>/<cublet>#<Qualified.name>``, inside its cublet,
   tagged ``uncovered`` when pubtest's links say no test ran it;
@@ -38,8 +39,13 @@ def _sorted(nodes: dict[str, dict], links: dict[tuple[str, str, str], int]) -> t
     return [nodes[k] for k in sorted(nodes)], out_links
 
 
-def build(packages: list[read.Package], owner: str, by: str) -> dict:
-    """The graph file for these packages' checkouts."""
+def build(packages: list[read.Package], owner: str, by: str, own: frozenset[str] = frozenset()) -> dict:
+    """The graph file for these packages' checkouts.
+
+    ``own`` names the packages that are ours: one of them without a record is
+    shown as such, never as outside our control.
+    """
+    packages = sorted(packages, key=lambda p: p.name)
     nodes: dict[str, dict] = {}
     links: dict[tuple[str, str, str], int] = {}
     named = {p.name: p for p in packages}
@@ -47,18 +53,13 @@ def build(packages: list[read.Package], owner: str, by: str) -> dict:
     def link(source: str, target: str, kind: str, weight: int = 1) -> None:
         links[(source, target, kind)] = links.get((source, target, kind), 0) + weight
 
+    # Packages named but not read: ours (no record) or third-party, by ecosystem.
+    # Ours wins whoever names it first, so the order of the packages doesn't matter.
+    unread: dict[str, set[str | None]] = {}
+
     def outside(name: str, ecosystem: str | None) -> str:
-        key = f"code:package/{name}"
-        if key not in nodes:
-            nodes[key] = {
-                "id": key,
-                "kind": "outside",
-                "label": name,
-                "summary": "Has no cublet record." if ecosystem is None else f"A {ecosystem} package outside our control.",
-                "tags": [] if ecosystem is None else ["third-party"],
-                "fields": {} if ecosystem is None else {"ecosystem": ecosystem},
-            }
-        return key
+        unread.setdefault(name, set()).add(None if name in own else ecosystem)
+        return f"code:package/{name}"
 
     for p in packages:
         repo = f"{owner}/{p.name}"
@@ -146,6 +147,18 @@ def build(packages: list[read.Package], owner: str, by: str) -> dict:
                 if name3 in named:
                     continue
                 link(source, outside(name3, ecosystem), "uses")
+
+    for name, ecosystems in unread.items():
+        theirs = sorted(e for e in ecosystems if e is not None)
+        ours = None in ecosystems or not theirs
+        nodes[f"code:package/{name}"] = {
+            "id": f"code:package/{name}",
+            "kind": "outside",
+            "label": name,
+            "summary": "Has no cublet record." if ours else f"A {theirs[0]} package outside our control.",
+            "tags": [] if ours else ["third-party"],
+            "fields": {} if ours else {"ecosystem": theirs[0]},
+        }
 
     out_nodes, out_links = _sorted(nodes, links)
     return {

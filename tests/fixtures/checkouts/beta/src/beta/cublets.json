@@ -1,2 +1,2 @@
 {"format": 3, "package": {"ecosystem": "pypi", "name": "beta", "tier0_primitives": []},
- "cublets": {"ids": {"tier": 0, "uses": [], "third_party": [], "tests": [], "behaviour": null, "contract": null, "implementation": "c1", "interface": "c2", "source": "c3"}}}
+ "cublets": {"ids": {"tier": 0, "uses": [], "third_party": ["pypi:gamma", "pypi:pubint"], "tests": [], "behaviour": null, "contract": null, "implementation": "c1", "interface": "c2", "source": "c3"}}}
