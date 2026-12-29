@@ -1,0 +1,30 @@
+Feature: Changes
+  A fixture's feature, read by cubletgraph's tests; never run.
+
+  @rule:change.base
+  Rule: The comparison is with the commit HEAD left
+    Scenario: A moved reference
+      When nothing happens
+
+    Scenario Outline: A deleted reference
+      When <what> happens
+
+      Examples:
+        | what    |
+        | nothing |
+
+    Scenario: A feature in a doc string
+      Given the feature:
+        """
+        @rule:change.fake
+        Rule: Only text
+          Scenario: Not a scenario
+        """
+      When nothing happens
+
+    Scenario: After the doc string
+      When nothing happens
+
+  Rule: An untagged rule
+    Scenario: Not counted
+      When nothing happens

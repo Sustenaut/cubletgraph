@@ -1,0 +1,10 @@
+{
+ "modules": {
+  "alpha.change": {"functions": {"Change.kind": {"hash": "h1", "tests": [0, 1, 2]}, "_rust": {"hash": "h2", "tests": []}}}
+ },
+ "tests": [
+  {"feature": "tests/features/change.feature", "id": "t0", "line": 6, "module": "alpha.change", "rule": "The comparison is with the commit HEAD left", "scenario": "A moved reference", "tags": ["rule:change.base"]},
+  {"feature": "tests/features/change.feature", "id": "t1", "line": 9, "module": "alpha.change", "rule": "The comparison is with the commit HEAD left", "scenario": "A deleted reference", "tags": ["rule:change.base"]},
+  {"feature": "tests/features/change.feature", "id": "t2", "line": 17, "module": "alpha.change", "rule": "An untagged rule", "scenario": "Not counted", "tags": []}
+ ]
+}

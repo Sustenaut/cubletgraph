@@ -1,0 +1,14 @@
+{
+  "kind": "utility",
+  "bin": "cubletgraph",
+  "ci": {
+    "language": "python",
+    "release": false
+  },
+  "protect": {
+    "checks": [
+      "ci / passed"
+    ],
+    "release_app": 5529889
+  }
+}
