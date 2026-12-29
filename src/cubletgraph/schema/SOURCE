@@ -1,0 +1,4 @@
+pgraph's schemas, copied from Sustenaut/pgraph at 2f5b6f2 (pgraph#1, before
+pgraph's first release). SHA256SUMS pins them; a test fails when a copy
+differs from its sum. Move them with pgraph's releases: copy, update the
+sums, and see that the files this package writes still pass.

@@ -1,0 +1,8 @@
+{
+ "format": 3,
+ "package": {"ecosystem": "pypi", "name": "alpha", "tier0_primitives": []},
+ "cublets": {
+  "__init__": {"tier": 2, "uses": [], "third_party": [], "tests": [], "behaviour": null, "contract": null, "implementation": "a1", "interface": "a2", "source": "a3"},
+  "change": {"tier": 2, "uses": ["beta:ids", "gamma:anything"], "third_party": ["pypi:PyYAML"], "rules": ["change.base"], "tests": [], "behaviour": "b1", "contract": null, "implementation": "b2", "interface": "b3", "source": "b4"}
+ }
+}

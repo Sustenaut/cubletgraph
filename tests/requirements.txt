@@ -1,0 +1,9 @@
+# The functional suite's direct dependencies. Exact pins only; the resolved
+# set with hashes lives in requirements.lock. Regenerate it with `pubrules lock`.
+# The steps and plugin the suite runs with; the nightly moves the pin.
+pubtestrules==0.8.15
+# Checks the files written against pgraph's schemas.
+jsonschema==4.26.0
+-r requirements-pubrules.txt
+# `make functional` measures the suite, the `cubletgraph` processes it starts included.
+coverage==7.16.2

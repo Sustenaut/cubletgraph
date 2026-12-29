@@ -1,0 +1,8 @@
+{
+  "kind": "utility",
+  "bin": "cubletgraph",
+  "ci": {
+    "language": "python",
+    "release": false
+  }
+}
