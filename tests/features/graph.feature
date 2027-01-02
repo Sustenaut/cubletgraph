@@ -14,7 +14,7 @@ Feature: The cublet layer's graph file
     Scenario: Two checkouts become a graph file and a kinds file
       When I run "cubletgraph repos alpha beta"
       Then it succeeds
-      And it prints "12 nodes, 6 links from 2 packages"
+      And it prints "13 nodes, 8 links from 2 packages"
       And the file "code.graph.json" passes pgraph's graph schema
       And the file "code.kinds.json" passes pgraph's kinds schema
 
@@ -79,7 +79,18 @@ Feature: The cublet layer's graph file
       Then the result's "tags" is "[]"
       And the result does not include "tests"
 
-  Rule: Links come from the records' uses and from pubtest's links
+  Rule: Links come from the records' uses and programs, and from pubtest's links
+
+    Scenario: A program a cublet starts links to the cublet that the program starts, or stands alone
+      When I run "cubletgraph repos alpha beta"
+      And I read the node "code:program/git" of "code.graph.json"
+      Then the result's "kind" is "program"
+      And the result does not include "parent"
+
+    Scenario: A cublet that starts a program nobody named says so
+      When I run "cubletgraph repos alpha beta"
+      And I read the node "code:cublet/beta/ids" of "code.graph.json"
+      Then the result's "tags.0" is "unnamed-programs"
 
     Scenario: Uses go to cublets, to a package with no record, and to third-party packages
       When I run "cubletgraph repos alpha beta"
@@ -87,9 +98,11 @@ Feature: The cublet layer's graph file
       Then the result is:
         """
         [
+          "code:cublet/alpha/change runs code:cublet/beta/ids",
           "code:cublet/alpha/change uses code:cublet/beta/ids",
           "code:cublet/alpha/change uses code:package/PyYAML",
           "code:cublet/alpha/change uses code:package/gamma",
+          "code:cublet/alpha/change runs code:program/git",
           "code:cublet/beta/ids uses code:package/gamma",
           "code:cublet/beta/ids uses code:package/pubint",
           "code:rule/alpha/change.base test code:function/alpha/change#Change.kind ×2"

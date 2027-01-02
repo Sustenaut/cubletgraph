@@ -8,11 +8,17 @@ Nodes, each id starting with ``code:``:
 - ``code:cublet/<package>/<cublet>``, inside its package;
 - ``code:function/<package>/<cublet>#<Qualified.name>``, inside its cublet,
   tagged ``uncovered`` when pubtest's links say no test ran it;
-- ``code:rule/<package>/<rule id>``, inside the cublet that names it.
+- ``code:rule/<package>/<rule id>``, inside the cublet that names it;
+- ``code:program/<name>``: a program a cublet starts that no package here installs.
 
 Links: ``uses`` from a cublet to each cublet its record uses (to the
 package, when that package has no record), and ``test`` from a rule to each
-function its scenarios ran, weighted by how many did.
+function its scenarios ran, weighted by how many did. ``runs`` from a cublet
+to the cublet that starts each program its code starts (the record's
+``programs``, found through each package's ``package.programs``), or to a
+``code:program/<name>`` node when no package read here installs it (git,
+cargo). A cublet that starts a program nobody named is tagged
+``unnamed-programs``.
 
 The file names no instance and no host: it is the code alone. The same
 checkouts always give the same bytes.
@@ -92,7 +98,18 @@ def build(packages: list[read.Package], owner: str, by: str, own: frozenset[str]
                     fields[key] = c[key]
             if c.get("third_party"):
                 fields["third_party"] = sorted(c["third_party"])
-            nodes[cid] = {"id": cid, "kind": "cublet", "label": name, "parent": pkg, "summary": read.summary(path), "fields": fields}
+            if c.get("programs"):
+                fields["programs"] = sorted(c["programs"])
+            ctags = ["unnamed-programs"] if c.get("unnamed_programs") else []
+            nodes[cid] = {
+                "id": cid,
+                "kind": "cublet",
+                "label": name,
+                "parent": pkg,
+                "summary": read.summary(path),
+                "tags": ctags,
+                "fields": fields,
+            }
 
             fids: dict[str, str] = {}
             for fname, line in sorted(read.functions(path).items(), key=lambda x: (x[1], x[0])):
@@ -129,9 +146,31 @@ def build(packages: list[read.Package], owner: str, by: str, own: frozenset[str]
                     if n:
                         link(key, fid, "test", n)
 
+    # Each program a read package installs, and the cublet it starts (package.programs).
+    installed: dict[str, str] = {}
+    for p in packages:
+        for program, cublet in sorted(p.record.get("package", {}).get("programs", {}).items()):
+            if cublet in p.record["cublets"]:
+                installed.setdefault(program, f"code:cublet/{p.name}/{cublet}")
+
     for p in packages:
         for name, c in p.record["cublets"].items():
             source = f"code:cublet/{p.name}/{name}"
+            for program in c.get("programs", []):
+                target = installed.get(program)
+                if target is None:
+                    target = f"code:program/{program}"
+                    nodes.setdefault(
+                        target,
+                        {
+                            "id": target,
+                            "kind": "program",
+                            "label": program,
+                            "summary": "A program no package read here installs.",
+                        },
+                    )
+                if target != source:
+                    link(source, target, "runs")
             for used in c.get("uses", []):
                 owner_pkg, _, target = used.rpartition(":")
                 owner_pkg = owner_pkg or p.name

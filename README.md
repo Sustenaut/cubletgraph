@@ -21,6 +21,7 @@ the private `cubletgraph-data` repository, never to a public place. Name each pa
 | From a checkout | Becomes |
 | --- | --- |
 | `src/<name>/cublets.json`, format 3 | a `package` node, a `cublet` node for each cublet, and a `uses` link for each of its `uses` |
+| a cublet's `programs` and `unnamed_programs`, each package's `package.programs` (pubdep 0.4.1 and later) | a `runs` link to the cublet that starts each program, or to a `program` node when no package read here installs it (git, cargo), and the tag `unnamed-programs` |
 | the module of each cublet | its summary (the docstring's first paragraph) and a `function` node for each function, with its line |
 | `@rule:<id>` tags in `tests/**/*.feature` | a `rule` node in the cublet that names the rule, with its text, file, line and scenarios |
 | pubtest's `coverage/links.json` (`make links`), when the suite kept it | the scenarios that ran each function, a `test` link from a rule to each function in its own cublet that its scenarios ran, and `uncovered` on a function no test ran |
