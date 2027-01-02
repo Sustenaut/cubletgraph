@@ -64,6 +64,11 @@
      "show": "tags"
     },
     {
+     "title": "Programs it starts",
+     "field": "programs",
+     "show": "tags"
+    },
+    {
      "title": "Interface hash",
      "field": "interface",
      "show": "code"
@@ -132,6 +137,12 @@
      "show": "text"
     }
    ]
+  },
+  "program": {
+   "label": "program",
+   "icon": "terminal",
+   "colour": "#868e96",
+   "size": 3
   }
  },
  "links": {
@@ -140,6 +151,9 @@
   },
   "test": {
    "label": "its scenarios ran"
+  },
+  "runs": {
+   "label": "starts the program"
   }
  },
  "tags": {
@@ -149,6 +163,9 @@
   },
   "third-party": {
    "label": "outside our control"
+  },
+  "unnamed-programs": {
+   "label": "starts a program nobody named"
   }
  }
 }
