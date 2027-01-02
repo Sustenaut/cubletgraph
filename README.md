@@ -45,3 +45,27 @@ it writes against them, and fail when a copy differs from its sum.
 
 `make venv functional`: the Gherkin suite in `tests/features/`, on pubtest's
 steps, over two fixture checkouts in `tests/fixtures/checkouts/`.
+
+## Minimum Python version
+
+<!-- pubrules:begin minimum -->
+
+The oldest Python version it runs on is `requires-python` in [`pyproject.toml`](https://github.com/Sustenaut/cubletgraph/blob/main/pyproject.toml).
+
+<!-- pubrules:end minimum -->
+
+## Security
+
+<!-- pubrules:begin security -->
+
+Please report a vulnerability [privately](https://github.com/Sustenaut/cubletgraph/security/advisories/new), not in a public issue. [`SECURITY.md`](https://github.com/Sustenaut/cubletgraph/blob/main/SECURITY.md) says what is checked, and what it doesn't protect against.
+
+<!-- pubrules:end security -->
+
+## Licence
+
+<!-- pubrules:begin licence -->
+
+Licensed under Apache-2.0: see [`LICENSE`](https://github.com/Sustenaut/cubletgraph/blob/main/LICENSE).
+
+<!-- pubrules:end licence -->
